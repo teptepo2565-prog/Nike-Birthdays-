@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday Nike</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Prompt:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05030f;--fg:#f2eaff;--dim:#8f86b3;--c1:#00e5ff;--c2:#ff2bd6;--c3:#ffe600;--c4:#39ff88;--c5:#ff7a1a;--c6:#7c4dff;--card:rgba(16,10,38,.72);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#05030f}}
+:root[data-theme="dark"]{--bg:#05030f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:'Prompt',system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#rain{opacity:.4}#fx{pointer-events:none;z-index:50}
+.glow{position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,43,214,.25),transparent 45%),radial-gradient(circle at 85% 80%,rgba(0,229,255,.25),transparent 45%),radial-gradient(circle at 80% 15%,rgba(255,230,0,.12),transparent 40%)}
+.grid{position:fixed;inset:0;background:linear-gradient(rgba(124,77,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(124,77,255,.12) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(circle at 50% 45%,#000,transparent 75%)}
+.stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;opacity:0;pointer-events:none;transform:scale(.94);transition:opacity .7s,transform .7s;overflow-y:auto;z-index:5}
+.stage.act{opacity:1;pointer-events:auto;transform:none}
+.tag{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:.3em;color:var(--c4)}
+.step{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:.25em;color:var(--dim);margin-bottom:10px}
+h1,h2{font-family:'Orbitron',sans-serif;font-weight:800;margin:10px 0 6px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c1));background-size:300% 100%;animation:rb 5s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:clamp(30px,9vw,54px)}h2{font-size:clamp(22px,6.5vw,34px)}
+@keyframes rb{to{background-position:300% 0}}
+.sub{color:var(--dim);font-size:14px;margin-bottom:26px}
+.btn{font-family:'Orbitron',monospace;letter-spacing:.2em;font-size:12px;color:#05030f;background:linear-gradient(90deg,var(--c1),var(--c2));border:0;border-radius:30px;padding:14px 28px;cursor:pointer;box-shadow:0 0 28px rgba(255,43,214,.5);margin-top:24px;font-weight:800}
+.btn[disabled]{opacity:.3;box-shadow:none;cursor:default}
+#hold{position:relative;width:180px;height:180px;border:0;background:none;color:var(--fg);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hold svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.core{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,43,214,.3),rgba(0,229,255,.15));border:1px solid var(--c2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:12px;letter-spacing:.15em;transition:.25s;box-shadow:0 0 30px rgba(255,43,214,.4),inset 0 0 25px rgba(0,229,255,.25)}
+#hold.on .core{transform:scale(.92);box-shadow:0 0 60px var(--c1),inset 0 0 30px var(--c2)}
+.fp{font-size:36px;margin-bottom:4px}
+#log{margin-top:26px;height:18px;font-family:'Orbitron',monospace;font-size:11px;letter-spacing:.2em;color:var(--c3)}
+.term{width:100%;max-width:420px;text-align:left;font-family:'Orbitron',monospace;font-size:11px;line-height:2.1;color:var(--c4);min-height:150px}
+.term div{opacity:0;animation:in .4s forwards}.term .k{color:var(--c2)}
+@keyframes in{to{opacity:1}}
+.pbar{width:100%;max-width:420px;height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .4s}
+.nodes{display:flex;gap:18px;margin:10px 0;flex-wrap:wrap;justify-content:center}
+.node{width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;font-size:34px;color:#fff;position:relative;animation:fl 2.4s ease-in-out infinite;transition:.4s}
+.node:nth-child(1){background:radial-gradient(circle at 35% 30%,#8ff4ff,#00a8d6);box-shadow:0 0 34px var(--c1)}
+.node:nth-child(2){background:radial-gradient(circle at 35% 30%,#ffa0ee,#c4009f);box-shadow:0 0 34px var(--c2);animation-delay:.4s}
+.node:nth-child(3){background:radial-gradient(circle at 35% 30%,#fff7a0,#e0a800);box-shadow:0 0 34px var(--c3);animation-delay:.8s}
+.node.got{animation:none;transform:scale(.8);opacity:.45}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.wish{min-height:30px;font-size:15px;margin-top:14px;color:var(--c3)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.chip{padding:6px 14px;border-radius:20px;font-size:13px;border:1px solid;animation:in .5s forwards}
+.card{width:100%;max-width:440px;background:var(--card);border:1px solid rgba(255,43,214,.4);border-radius:18px;padding:20px;backdrop-filter:blur(8px);box-shadow:0 0 40px rgba(124,77,255,.3);text-align:left}
+.card h3{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:.3em;color:var(--c1);margin:0 0 16px;font-weight:500}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;height:190px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--dim)}
+.bar i{display:block;width:100%;max-width:46px;height:0;border-radius:8px 8px 3px 3px;transition:height 1.6s cubic-bezier(.2,.9,.2,1)}
+.bar b{font-family:'Orbitron',monospace;font-size:12px;margin-bottom:6px;font-weight:500}
+.bar span{margin-top:8px;text-align:center}
+.msg{line-height:1.95;font-weight:300;font-size:15px;min-height:190px}
+.msg em{font-style:normal;color:var(--c4)}
+.cur::after{content:'▌';color:var(--c2);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.sig{margin-top:12px;font-family:'Orbitron',monospace;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.dots{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;gap:8px;justify-content:center;z-index:9}
+.dots i{width:22px;height:4px;border-radius:3px;background:rgba(255,255,255,.15);transition:.4s}
+.dots i.on{background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 0 10px var(--c2)}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas><div class="glow"></div><div class="grid"></div><canvas id="fx"></canvas>
+
+<div class="stage act" id="s0">
+  <div class="tag">// SECURE DATA VAULT</div>
+  <h1>NIKE</h1>
+  <div class="sub">กดค้างที่ปุ่มเพื่อปลดล็อก</div>
+  <button id="hold" aria-label="กดค้างเพื่อปลดล็อก">
+    <svg viewBox="0 0 180 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset=".5" stop-color="#ff2bd6"/><stop offset="1" stop-color="#ffe600"/></linearGradient></defs><circle cx="90" cy="90" r="85" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="ring" cx="90" cy="90" r="85" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-dasharray="534" stroke-dashoffset="534"/></svg>
+    <div class="core"><div class="fp" id="ic">🔒</div><div id="pct">HOLD</div></div>
+  </button>
+  <div id="log"></div>
+</div>
+
+<div class="stage" id="s1">
+  <div class="step">STEP 02 / 05</div>
+  <h2>BOOTING SYSTEM</h2>
+  <div class="term" id="term"></div>
+  <div class="pbar"><i id="pb"></i></div>
+</div>
+
+<div class="stage" id="s2">
+  <div class="step">STEP 03 / 05</div>
+  <h2>COLLECT DATA NODES</h2>
+  <div class="sub">แตะทั้ง 3 ลูกเพื่อรับคำอวยพร</div>
+  <div class="nodes">
+    <button class="node" data-w="สุขภาพแข็งแรง 💪" data-c="#00e5ff">💎</button>
+    <button class="node" data-w="เงินทองไหลมาเทมา 💸" data-c="#ff2bd6">⚡</button>
+    <button class="node" data-w="ฝันเป็นจริงทุกข้อ 🌈" data-c="#ffe600">⭐</button>
+  </div>
+  <div class="wish" id="wish">0 / 3</div>
+  <div class="chips" id="chips"></div>
+  <button class="btn" id="n2" disabled>NEXT ▶</button>
+</div>
+
+<div class="stage" id="s3">
+  <div class="step">STEP 04 / 05</div>
+  <h2>STATUS REPORT</h2>
+  <div class="card" style="margin-top:14px">
+    <h3>// DATA BARS</h3>
+    <div class="bars" id="bars"></div>
+  </div>
+  <button class="btn" id="n3">NEXT ▶</button>
+</div>
+
+<div class="stage" id="s4">
+  <div class="step">STEP 05 / 05</div>
+  <h1>HAPPY BIRTHDAY</h1>
+  <h2 style="margin-top:0">NIKE 🎂</h2>
+  <div class="card" style="margin-top:14px">
+    <h3>// MESSAGE.TXT</h3>
+    <div class="msg cur" id="msg"></div>
+    <div class="sig">&gt; FROM: ผู้หวังดีของนาย_</div>
+  </div>
+  <button class="btn" id="again">🎆 FIREWORKS</button>
+</div>
+
+<div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+
+<script>
+// colorful matrix rain
+const cv=document.getElementById('rain'),cx=cv.getContext('2d');let cols,drops;
+function size(){cv.width=fx.width=innerWidth;cv.height=fx.height=innerHeight;cols=Math.floor(cv.width/16);drops=Array(cols).fill(0).map(()=>Math.random()*-50)}
+const fx=document.getElementById('fx'),fc=fx.getContext('2d');size();addEventListener('resize',size);
+setInterval(()=>{cx.fillStyle='rgba(5,3,15,.12)';cx.fillRect(0,0,cv.width,cv.height);cx.font='14px monospace';
+drops.forEach((y,i)=>{cx.fillStyle='hsl('+((i*13+Date.now()/30)%360)+',100%,60%)';cx.fillText(Math.random()>.5?'1':'0',i*16,y*16);drops[i]=y*16>cv.height&&Math.random()>.975?0:y+1})},60);
+
+// stage control
+let cur=0;const $=id=>document.getElementById(id);
+function go(n){document.querySelectorAll('.stage').forEach((s,i)=>s.classList.toggle('act',i===n));[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=n));cur=n;
+ if(n===1)boot();if(n===3)bars();if(n===4){type();boom(3)}}
+
+// step 1: hold
+const hold=$('hold'),ring=$('ring'),pct=$('pct'),logEl=$('log'),DUR=1600;let t0,raf,done=false;
+const lm=['SCANNING...','DECRYPTING...','VERIFYING NIKE...','ACCESS GRANTED'];
+function stp(now){const p=Math.min((now-t0)/DUR,1);ring.style.strokeDashoffset=534*(1-p);pct.textContent=Math.floor(p*100)+'%';logEl.textContent=lm[Math.min(Math.floor(p*3.99),3)];
+ if(p>=1){done=true;$('ic').textContent='🔓';setTimeout(()=>go(1),600);return}raf=requestAnimationFrame(stp)}
+hold.addEventListener('pointerdown',e=>{if(done)return;e.preventDefault();hold.classList.add('on');t0=performance.now();raf=requestAnimationFrame(stp)});
+['pointerup','pointerleave','pointercancel'].forEach(v=>hold.addEventListener(v,()=>{if(done)return;cancelAnimationFrame(raf);hold.classList.remove('on');ring.style.strokeDashoffset=534;pct.textContent='HOLD';logEl.textContent=''}));
+hold.addEventListener('contextmenu',e=>e.preventDefault());
+
+// step 2: boot
+function boot(){const L=['<span class="k">$</span> loading birthday.exe','<span class="k">$</span> compiling happiness...','<span class="k">$</span> installing good_vibes v2.0','<span class="k">$</span> syncing friends_data ✔','<span class="k">$</span> upgrading Nike → new version ✔'];
+ const t=$('term');t.innerHTML='';L.forEach((l,i)=>setTimeout(()=>{const d=document.createElement('div');d.innerHTML=l;t.appendChild(d);$('pb').style.width=(i+1)*20+'%'},i*700));
+ setTimeout(()=>go(2),L.length*700+500)}
+
+// step 3: nodes
+let got=0;const cc=['#00e5ff','#ff2bd6','#ffe600'];
+document.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{if(n.classList.contains('got'))return;n.classList.add('got');got++;
+ const c=document.createElement('span');c.className='chip';c.textContent=n.dataset.w;c.style.color=n.dataset.c;c.style.borderColor=n.dataset.c;$('chips').appendChild(c);
+ $('wish').textContent=got+' / 3';boom(1);if(got===3){$('wish').textContent='ALL NODES COLLECTED ✔';$('n2').disabled=false}}));
+$('n2').onclick=()=>go(3);$('n3').onclick=()=>go(4);
+
+// step 4: bars
+function bars(){const D=[['ความเจ๋ง',100,'#00e5ff'],['พลังงาน',99,'#ff2bd6'],['ความสุข',100,'#ffe600'],['โชคดี',97,'#39ff88'],['ความฝัน',100,'#ff7a1a']];
+ const b=$('bars');b.innerHTML=D.map(d=>`<div class="bar"><b style="color:${d[2]}">0</b><i style="background:linear-gradient(to top,#7c4dff,${d[2]});box-shadow:0 0 20px ${d[2]}"></i><span>${d[0]}</span></div>`).join('');
+ setTimeout(()=>{b.querySelectorAll('i').forEach((e,i)=>e.style.height=D[i][1]*.78+'%');b.querySelectorAll('b').forEach((n,i)=>{const s=performance.now();(function k(t){const p=Math.min((t-s)/1600,1);n.textContent=Math.round(D[i][1]*p);if(p<1)requestAnimationFrame(k)})(s)})},300)}
+
+// step 5: typewriter
+function type(){const T='สุขสันต์วันเกิดนะ Nike 🎉\nขอให้ปีนี้เป็นเวอร์ชันที่ดีที่สุดของตัวเอง ไม่มีบั๊ก ไม่มีแลค มีแต่ความสุข สุขภาพแข็งแรง เรื่องดี ๆ โหลดเข้ามาไม่หยุด และทุกความฝันอัปเกรดเป็นจริงให้หมด 🚀';
+ const m=$('msg');m.textContent='';let i=0;const ch=[...T];(function f(){if(i<ch.length){m.textContent+=ch[i++];setTimeout(f,40)}})()}
+$('again').onclick=()=>boom(4);
+
+// fireworks
+let P=[];
+function boom(n){for(let k=0;k<n;k++){const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.15+Math.random()*.4),h=Math.random()*360;
+ for(let i=0;i<60;i++){const a=Math.random()*6.28,s=2+Math.random()*5;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:'hsl('+((h+Math.random()*60)%360)+',100%,60%)'})}}}
+(function loop(){fc.clearRect(0,0,fx.width,fx.height);P=P.filter(p=>p.l>0);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.99;p.l-=.013;fc.globalAlpha=Math.max(p.l,0);fc.fillStyle=p.c;fc.beginPath();fc.arc(p.x,p.y,2.5,0,6.28);fc.fill()});fc.globalAlpha=1;requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
